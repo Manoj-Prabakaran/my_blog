@@ -46,19 +46,28 @@ const MyBlogs = () => {
 
   return (
     <div>
-        <Navbar/>
-        <div className="px-8 md:px-[200px] min-h-[80vh]">
-        {loader?<div className="h-[40vh] flex justify-center items-center"><Loader/></div>:!noResults?
-        posts.map((post)=>(
-          <>
-          <Link to={user?`/posts/post/${post._id}`:"/login"}>
-          <HomePosts key={post._id} post={post}/>
-          </Link>
-          </>
-          
-        )):<h3 className="text-center font-bold mt-16">No posts available</h3>}
+      <Navbar />
+      <main className="mx-auto max-w-screen-2xl px-4 py-8 md:px-8">
+        <div className="mb-8 flex flex-col gap-3">
+          <h1 className="text-3xl font-bold">My Blogs</h1>
+          <p className="max-w-2xl text-sm text-gray-500">Manage and review the posts you created. Click any card to view the full post.</p>
         </div>
-        <Footer/>
+
+        {loader ? (
+          <div className="h-[40vh] flex items-center justify-center"><Loader /></div>
+        ) : noResults ? (
+          <h3 className="text-center font-bold mt-16">No posts available</h3>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {posts.map((post) => (
+              <Link key={post._id} to={user ? `/posts/post/${post._id}` : "/login"}>
+                <HomePosts post={post} />
+              </Link>
+            ))}
+          </div>
+        )}
+      </main>
+      <Footer />
     </div>
   )
 }

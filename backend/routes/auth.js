@@ -38,10 +38,10 @@ router.post("/login",async (req,res)=>{
         }
         const token=jwt.sign({_id:user._id,username:user.username,email:user.email},process.env.SECRET,{expiresIn:"3d"})
         const {password,...info}=user._doc
-        res.cookie("token",token, {
+        res.cookie("token", token, {
             httpOnly: true,
-            secure: true, // Set to true if using HTTPS
-            sameSite: 'None', // Adjust based on your needs
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? 'None' : 'Lax',
           }).status(200).json(info)
 
     }
@@ -55,7 +55,11 @@ router.post("/login",async (req,res)=>{
 //LOGOUT
 router.get("/logout",async (req,res)=>{
     try{
-        res.clearCookie("token",{sameSite:"none",secure:true}).status(200).send("User logged out successfully!")
+        res.clearCookie("token",{
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? 'None' : 'Lax',
+        }).status(200).send("User logged out successfully!")
 
     }
     catch(err){
