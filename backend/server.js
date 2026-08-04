@@ -37,10 +37,7 @@ const connectDB=async()=>{
         if(!process.env.MONGODB_URL){
             throw new Error('MONGODB_URL is not defined')
         }
-        await mongoose.connect(process.env.MONGODB_URL, {
-          useNewUrlParser: true,
-          useUnifiedTopology: true,
-        })
+        await mongoose.connect(process.env.MONGODB_URL)
         console.log("database is connected successfully!")
     }
     catch(err){
