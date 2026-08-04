@@ -22,7 +22,7 @@ const Home = () => {
       setLoading(true)
       try {
         const searchParam = new URLSearchParams(search).get("search") || ""
-        const url = searchParam ? `/api/posts?search=${encodeURIComponent(searchParam)}` : "/api/posts"
+        const url = searchParam ? `${URL}/api/posts?search=${encodeURIComponent(searchParam)}` : `${URL}/api/posts`
         const res = await axios.get(url)
         setPosts(res.data)
         setFilterData(res.data)

@@ -18,7 +18,7 @@ const Login = () => {
     setError("")
     try {
       const res = await axios.post(
-        "/api/auth/login",
+        `${URL}/api/auth/login`,
         { email, password },
         { withCredentials: true }
       )

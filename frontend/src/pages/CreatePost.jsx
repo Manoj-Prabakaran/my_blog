@@ -56,7 +56,7 @@ const CreatePost = () => {
           data.append("file",file)
           post.photo=filename
           try{
-            await axios.post("/api/upload",data,{withCredentials:true})
+            await axios.post(`${URL}/api/upload`,data,{withCredentials:true})
           }
           catch(err){
             console.log(err)
@@ -67,7 +67,7 @@ const CreatePost = () => {
         }
 
         try{
-          const res=await axios.post("/api/posts/create",post,{withCredentials:true})
+          const res=await axios.post(`${URL}/api/posts/create`,post,{withCredentials:true})
           navigate("/posts/post/"+res.data._id)
         }
         catch(err){

@@ -16,7 +16,7 @@ const Register = () => {
   const handleRegister = async () => {
     try {
       await axios.post(
-        "/api/auth/register",
+        `${URL}/api/auth/register`,
         { username, email, password }
       )
       setError(false)
