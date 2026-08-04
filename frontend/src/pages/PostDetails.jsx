@@ -2,151 +2,154 @@ import { useNavigate, useParams } from "react-router-dom"
 import Comment from "../components/Comment"
 import Footer from "../components/Footer"
 import Navbar from "../components/Navbar"
-import {BiEdit} from 'react-icons/bi'
-import {MdDelete} from 'react-icons/md'
+import { BiEdit } from 'react-icons/bi'
+import { MdDelete } from 'react-icons/md'
 import axios from "axios"
-import { URL,IF } from "../url"
+import { IF } from "../url"
 import { useContext, useEffect, useState } from "react"
 import { UserContext } from "../context/UserContext"
 import Loader from "../components/Loader"
-import { FcManager } from "react-icons/fc";
-
 
 const PostDetails = () => {
+  const postId = useParams().id
+  const [post, setPost] = useState({})
+  const { user } = useContext(UserContext)
+  const [comments, setComments] = useState([])
+  const [comment, setComment] = useState("")
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
 
-  const postId=useParams().id
-  const [post,setPost]=useState({})
-  const {user}=useContext(UserContext)
-  const [comments,setComments]=useState([])
-  const [comment,setComment]=useState("")
-  const [loader,setLoader]=useState(false)
-  const navigate=useNavigate()
-  
-
-  const fetchPost=async()=>{
-    try{
-      const res= await axios.get("/api/posts/"+postId)
-      // console.log(res.data)
-      setPost(res.data)
+  useEffect(() => {
+    const fetchPost = async () => {
+      try {
+        const res = await axios.get(`/api/posts/${postId}`)
+        setPost(res.data)
+      } catch (err) {
+        console.log(err)
+      }
     }
-    catch(err){
-      console.log(err)
-    }
-  }
-
-  const handleDeletePost=async ()=>{
-
-    try{
-      const res=await axios.delete("/api/posts/"+postId,{withCredentials:true})
-      console.log(res.data)
-      navigate("/")
-    }
-    catch(err){
-      console.log(err)
-    }
-
-  }
-
-  useEffect(()=>{
     fetchPost()
+  }, [postId])
 
-  },[postId])
-
-  const fetchPostComments=async()=>{
-    setLoader(true)
-    try{
-      const res=await axios.get(URL+"/api/comments/post/"+postId)
-      setComments(res.data)
-      setLoader(false)
-
+  useEffect(() => {
+    const fetchPostComments = async () => {
+      setLoading(true)
+      try {
+        const res = await axios.get(`/api/comments/post/${postId}`)
+        setComments(res.data)
+      } catch (err) {
+        console.log(err)
+      } finally {
+        setLoading(false)
+      }
     }
-    catch(err){
-      setLoader(true)
+    fetchPostComments()
+  }, [postId])
+
+  const handleDeletePost = async () => {
+    try {
+      await axios.delete(`/api/posts/${postId}`, { withCredentials: true })
+      navigate("/")
+    } catch (err) {
       console.log(err)
     }
   }
 
-  useEffect(()=>{
-    fetchPostComments()
-
-  },[postId])
-
-  const postComment=async(e)=>{
+  const postComment = async (e) => {
     e.preventDefault()
-    try{
-      const res=await axios.post(URL+"/api/comments/create",
-      {comment:comment,author:user.username,postId:postId,userId:user._id},
-      {withCredentials:true})
-      
-      // fetchPostComments()
-      // setComment("")
-      window.location.reload(true)
-
+    if (!comment.trim()) return
+    try {
+      await axios.post(
+        `/api/comments/create`,
+        { comment: comment.trim(), author: user.username, postId, userId: user._id },
+        { withCredentials: true }
+      )
+      setComment("")
+      const res = await axios.get(`/api/comments/post/${postId}`)
+      setComments(res.data)
+    } catch (err) {
+      console.log(err)
     }
-    catch(err){
-         console.log(err)
-    }
-
   }
 
-
-  
   return (
     <div>
-        <Navbar/>
-        {loader?<div className="h-[80vh] flex justify-center items-center w-full"><Loader/></div>:<div className="px-8 md:px-[200px] mt-8">
-        <div className=" border p-3 shadow " >
-        <div className="flex justify-between   items-center">
-         <h1 className="text-3xl font-bold text-black md:text-3xl">{post.title}</h1>
-         {user?._id===post?.userId && <div className="flex items-center justify-center space-x-2">
-            <p className="cursor-pointer" onClick={()=>navigate("/edit/"+postId)} ><BiEdit/></p>
-            <p className="cursor-pointer" onClick={handleDeletePost}><MdDelete/></p>
-         </div>}
+      <Navbar />
+      {loading && !post.title ? (
+        <div className="h-[80vh] flex items-center justify-center w-full">
+          <Loader />
         </div>
-       
+      ) : (
+        <main className="mx-auto max-w-screen-xl px-4 py-8 md:px-8">
+          <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-xl">
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-black">{post.title}</h1>
+                <div className="mt-3 flex flex-wrap gap-3 text-sm text-gray-500">
+                  <span>By <span className="font-semibold text-gray-900">{post.username}</span></span>
+                  <span>{post.updatedAt ? new Date(post.updatedAt).toLocaleDateString() : ""}</span>
+                </div>
+              </div>
+              {user?._id === post?.userId && (
+                <div className="flex gap-3">
+                  <button onClick={() => navigate(`/edit/${postId}`)} className="rounded-2xl border border-gray-300 px-4 py-2 hover:border-black">
+                    <BiEdit />
+                  </button>
+                  <button onClick={handleDeletePost} className="rounded-2xl bg-black px-4 py-2 text-white hover:bg-gray-800">
+                    <MdDelete />
+                  </button>
+                </div>
+              )}
+            </div>
 
-       
-        <div className="flex items-center justify-between mt-2 md:mt-4">
-      
+            <div className="mt-8 overflow-hidden rounded-3xl bg-gray-100">
+              <img src={IF + post.photo} className="h-72 w-full object-cover sm:h-[420px]" alt={post.title} />
+            </div>
 
-        <div className="flex " >   <FcManager className=" text-2xl mr-2 " > </FcManager> By {post.username}</div>
-       <div className="flex  space-x-2">
-       <p>{new Date(post.updatedAt).toString().slice(3,15)}</p>
-       </div>
-        </div>
-        <div className=" w-[100%] flex flex-col justify-center   " >
+            <div className="mt-8 prose max-w-none text-gray-700">
+              <p>{post.desc}</p>
+            </div>
 
-       
-        <img src={IF+post.photo} className="  object-cover h-[45vh] mx-auto mt-8" alt=""/>
-         <p className="mx-auto mt-8 w-[80vh] border p-5 shadow-xl">{post.desc}</p>
-         <div className="flex  justify-center items-center mt-8 space-x-4 font-semibold">
-          <p>Categories:</p>
-          <div className="flex justify-center items-center space-x-2">
-          {post.categories?.map((c,i)=>(
-            <>
-            <div key={i} className="bg-gray-300 rounded-lg px-3 py-1">{c}</div>
-            </>
-            
-          ))}
-            
+            <div className="mt-8 flex flex-wrap gap-2 text-sm text-gray-700">
+              <span className="font-semibold">Categories:</span>
+              {post.categories?.map((c, i) => (
+                <span key={i} className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600">
+                  {c}
+                </span>
+              ))}
+            </div>
+
+            <section className="mt-10 space-y-6">
+              <div>
+                <h2 className="text-xl font-semibold">Comments</h2>
+                {comments.length === 0 ? (
+                  <p className="mt-3 text-gray-500">No comments yet.</p>
+                ) : (
+                  <div className="space-y-4 mt-4">
+                    {comments.map((c) => (
+                      <Comment key={c._id} c={c} post={post} />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <form onSubmit={postComment} className="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-gray-50 p-4 md:flex-row md:items-center">
+                <input
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  type="text"
+                  placeholder="Write a comment"
+                  className="w-full rounded-2xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+                />
+                <button type="submit" className="w-full rounded-2xl bg-black px-6 py-3 text-white transition hover:bg-gray-800 md:w-auto">
+                  Add Comment
+                </button>
+              </form>
+            </section>
           </div>
-         </div>
-         <div className="flex justify-center item-center p-3   flex-col mt-4">
-         <h3 className="mt-6 mb-4  font-semibold">Comments:</h3>
-         {comments?.map((c)=>(
-          <Comment className=" " key={c._id} c={c} post={post} />
-         ))}
-           
-         </div>
-         {/* write a comment */}
-         <div className="w-[90vh] border flex justify-center flex-col mt-4 md:flex-row">
-          <input onChange={(e)=>setComment(e.target.value)} type="text" placeholder="Write a comment" className="md:w-[80%] outline-none py-2 px-4 mt-4 md:mt-0"/>
-          <button onClick={postComment} className="bg-black text-sm text-white px-2 py-2 md:w-[20%] mt-4 md:mt-0">Add Comment</button>
-         </div>
-        </div>
-        </div>
-        </div>}
-        <Footer/>
+        </main>
+      )}
+      <Footer />
     </div>
   )
 }

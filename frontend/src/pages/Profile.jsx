@@ -1,9 +1,8 @@
 import { useContext, useEffect, useState } from "react";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
-import ProfilePosts from "../components/ProfilePosts";
 import axios from "axios";
-import { IF, URL } from "../url";
+import { URL } from "../url";
 import { UserContext } from "../context/UserContext";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -19,7 +18,7 @@ const Profile = () => {
 
   const fetchProfile = async () => {
     try {
-      const res = await axios.get(URL + "/api/users/" + user._id);
+      const res = await axios.get(URL + "/api/users/" + param);
       setUsername(res.data.username);
       setEmail(res.data.email);
       setPassword(res.data.password);
@@ -32,17 +31,7 @@ const Profile = () => {
     setUpdated(false);
 
     try {
-      // const response = await axios.put(
-      //   `http://localhost:8000/api/users/${user._id}`,
-      //   JSON.stringify({ username, email, password }), // Send the data as an object
-      //   {
-      //     headers: {
-      //       'Content-Type': 'application/json', // Set the Content-Type header to application/json
-      //     },
-      //     withCredentials: true
-      //   }
-      // );
-      const response=await fetch(`/api/users/${user._id}`, {
+      const response = await fetch(`/api/users/${param}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -61,10 +50,12 @@ const Profile = () => {
 
   const handleUserDelete = async () => {
     try {
-      const res = await axios.delete("/api/users/" + user._id, {
+      const res = await axios.delete("/api/users/" + param, {
         withCredentials: true,
       });
-      setUser(null);
+      if (param === user?._id) {
+        setUser(null);
+      }
       navigate("/");
       console.log(res.data);
     } catch (err) {
@@ -72,64 +63,89 @@ const Profile = () => {
     }
   };
 
-
-
   useEffect(() => {
     fetchProfile();
-   
   }, [param]);
 
   return (
     <div>
       <Navbar />
-      <div className="min-h-[80vh]   px-8 md:px-[200px] mt-8 flex justify-center items-center ">
-        
-        <div className=" border p-3 text-center	  align-middle flex justify-center   w-[50%] md:w-[30%]  shadow-2xl shadow-gray-500  ">
-          <div className=" 	flex flex-col space-y-4 justify-center text-center items-start">
-            <h1 className="text-xl justify-center text-center font-bold mb-4">Profile</h1>
-            <input
-              onChange={(e) => setUsername(e.target.value)}
-              value={username}
-              className="outline-none justify-center flex   py-2 text-gray-500"
-              placeholder="Your username"
-              type="text"
-            />
-            <input
-              onChange={(e) => setEmail(e.target.value)}
-              value={email}
-              className="outline-none  py-2 text-gray-500"
-              placeholder="Your email"
-              type="email"
-            />
-            <input
-              onChange={(e) => setPassword(e.target.value)}
-              value={password}
-              className="outline-none  py-2 text-gray-500"
-              placeholder="Your password"
-              type="password"
-            />
-            <div className="flex items-center space-x-6 mt-8">
+      <main className="mx-auto max-w-screen-lg px-4 py-8 md:px-8">
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
+          <section className="rounded-3xl border border-gray-200 bg-white p-8 shadow-xl">
+            <div className="mb-6">
+              <h1 className="text-3xl font-bold">User Profile</h1>
+              <p className="mt-2 text-sm text-gray-500">View or update your profile information.</p>
+            </div>
+
+            <div className="space-y-4">
+              <label className="block text-sm font-semibold text-gray-700">Username</label>
+              <input
+                onChange={(e) => setUsername(e.target.value)}
+                value={username}
+                className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 outline-none focus:border-black"
+                placeholder="Your username"
+                type="text"
+              />
+            </div>
+
+            <div className="space-y-4 mt-4">
+              <label className="block text-sm font-semibold text-gray-700">Email</label>
+              <input
+                onChange={(e) => setEmail(e.target.value)}
+                value={email}
+                className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 outline-none focus:border-black"
+                placeholder="Your email"
+                type="email"
+              />
+            </div>
+
+            <div className="space-y-4 mt-4">
+              <label className="block text-sm font-semibold text-gray-700">Password</label>
+              <input
+                onChange={(e) => setPassword(e.target.value)}
+                value={password}
+                className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 outline-none focus:border-black"
+                placeholder="Your password"
+                type="password"
+              />
+            </div>
+
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
               <button
                 onClick={handleUserUpdate}
-                className="text-white font-semibold bg-black px-4 py-2 hover:text-black hover:bg-gray-400"
+                className="w-full rounded-2xl bg-black px-6 py-3 text-white transition hover:bg-gray-800 sm:w-auto"
               >
                 Update
               </button>
               <button
                 onClick={handleUserDelete}
-                className="text-white font-semibold bg-black px-4 py-2 hover:text-black hover:bg-gray-400"
+                className="w-full rounded-2xl border border-gray-300 bg-white px-6 py-3 text-black transition hover:bg-gray-100 sm:w-auto"
               >
-                Delete
+                Delete Account
               </button>
             </div>
+
             {updated && (
-              <h3 className="text-green-500 text-sm text-center mt-4">
-                User updated successfully!
-              </h3>
+              <p className="mt-4 text-sm text-green-600">Profile updated successfully!</p>
             )}
-          </div>
+          </section>
+
+          <aside className="rounded-3xl border border-gray-200 bg-white p-8 shadow-xl">
+            <h2 className="text-2xl font-bold">About</h2>
+            <p className="mt-3 text-sm text-gray-500">
+              {param === user?._id
+                ? "Your account details are shown here. Update your username, email, or password at any time."
+                : "Viewing public profile data. You can only update or delete your own account."}
+            </p>
+            <div className="mt-6 space-y-3 text-sm text-gray-700">
+              <p><span className="font-semibold">Username:</span> {username || "-"}</p>
+              <p><span className="font-semibold">Email:</span> {email || "-"}</p>
+              <p><span className="font-semibold">Profile owner:</span> {param === user?._id ? "You" : "Public"}</p>
+            </div>
+          </aside>
         </div>
-      </div>
+      </main>
       <Footer />
     </div>
   );

@@ -50,26 +50,14 @@ router.delete("/:id",verifyToken,async (req,res)=>{
 })
 
 
-//GET POST DETAILS
-router.get("/:id",async (req,res)=>{
-    try{
-        const post=await Post.findById(req.params.id)
-        res.status(200).json(post)
-    }
-    catch(err){
-        res.status(500).json(err)
-    }
-})
-
 //GET POSTS
 router.get("/",async (req,res)=>{
     const query=req.query
     
     try{
-        const searchFilter={
-            title:{$regex:query.search, $options:"i"}
-        }
-        const posts=await Post.find(query.search?searchFilter:null)
+        const searchText = query.search?.trim()
+        const searchFilter = searchText ? { title: { $regex: searchText, $options: "i" } } : {}
+        const posts = await Post.find(searchFilter)
         res.status(200).json(posts)
     }
     catch(err){
@@ -82,6 +70,17 @@ router.get("/user/:userId",async (req,res)=>{
     try{
         const posts=await Post.find({userId:req.params.userId})
         res.status(200).json(posts)
+    }
+    catch(err){
+        res.status(500).json(err)
+    }
+})
+
+//GET POST DETAILS
+router.get("/:id",async (req,res)=>{
+    try{
+        const post=await Post.findById(req.params.id)
+        res.status(200).json(post)
     }
     catch(err){
         res.status(500).json(err)

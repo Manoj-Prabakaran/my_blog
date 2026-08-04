@@ -3,9 +3,8 @@ import Footer from '../components/Footer'
 import {ImCross} from 'react-icons/im'
 import { useContext, useState } from 'react'
 import { UserContext } from '../context/UserContext'
-import { URL } from '../url'
 import axios from 'axios'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 const CreatePost = () => {
    
@@ -13,26 +12,35 @@ const CreatePost = () => {
     const [desc,setDesc]=useState("")
     const [file,setFile]=useState(null)
     const {user}=useContext(UserContext)
-    const [cat,setCat]=useState("a")
+    const [cat,setCat]=useState("Artifical Intelligance")
     const [cats,setCats]=useState([])
+    const [error,setError]=useState("")
+    const [loading,setLoading]=useState(false)
 
     const navigate=useNavigate()
 
     const deleteCategory=(i)=>{
-       let updatedCats=[...cats]
-       updatedCats.splice(i)
+       const updatedCats=[...cats]
+       updatedCats.splice(i, 1)
        setCats(updatedCats)
     }
 
     const addCategory=()=>{
-        let updatedCats=[...cats]
-        updatedCats.push(cat)
-        setCat("")
-        setCats(updatedCats)
+        if (!cat) return
+        if (cats.includes(cat)) return
+        setCats((prev)=>[...prev, cat])
     }
 
     const handleCreate=async (e)=>{
         e.preventDefault()
+        setError("")
+        setLoading(true)
+
+        if (!user) {
+          navigate("/login")
+          return
+        }
+
         const post={
           title,
           desc,
@@ -47,26 +55,27 @@ const CreatePost = () => {
           data.append("img",filename)
           data.append("file",file)
           post.photo=filename
-          // console.log(data)
-          //img upload
           try{
-            const imgUpload=await axios.post("/api/upload",data)
-            // console.log(imgUpload.data)
+            await axios.post("/api/upload",data,{withCredentials:true})
           }
           catch(err){
             console.log(err)
+            setError("Image upload failed. Please try again.")
+            setLoading(false)
+            return
           }
         }
-        //post upload
-        // console.log(post)
+
         try{
           const res=await axios.post("/api/posts/create",post,{withCredentials:true})
           navigate("/posts/post/"+res.data._id)
-          // console.log(res.data)
-
         }
         catch(err){
           console.log(err)
+          setError(err.response?.data?.message || err.response?.data || "Unable to create post. Please check your input and try again.")
+        }
+        finally{
+          setLoading(false)
         }
     }
 
@@ -74,53 +83,80 @@ const CreatePost = () => {
 
   return (
     <div>
-        <Navbar/>
-        <div className=' flex justify-center ' >
-
-       
-        <div className='px-6 m-4 border  flex flex-col w-[70%] shadow-xl  md:px-[200px] mt-8'>
-        <h1 className='font-bold md:text-2xl text-2xl mt-3 flex justify-center '>Create a post</h1>
-        <form className='w-full flex flex-col space-y-4 md:space-y-8 mt-4'>
-          <input onChange={(e)=>setTitle(e.target.value)} type="text" placeholder='Enter post title' className='px-4 py-2 outline-none'/>
-          <input onChange={(e)=>setFile(e.target.files[0])} type="file"  className='px-4'/>
-          <div className='flex flex-col'>
-            <div className='flex items-center space-x-4 md:space-x-8'>
-              <select name="" id=""  value={cat} onChange={(e)=>setCat(e.target.value)}>
-                <option value="Artifical Intelligance">Artifical Intelligance</option>
-                <option value="Big Data">Big Data</option>
-                <option value="Block Chain">Block Chain</option>
-                <option value="Bussiness Management">Bussiness Management</option>
-                <option value="Cloud Computing">Cloud Computing</option>
-                <option value="Database">Database</option>
-                <option value="Cyber Security">Cyber Security</option>
-                <option value="DevOps">DevOps</option>
-                <option value="Web Development">Web Development</option>
-                <option value="Mobile Development">Mobile Development</option>
-                <option value="Operating System">Operating System</option>
-                <option value="Enterprise">Enterprise</option>
-              </select>
-                {/* <input className='px-4 py-2 outline-none' placeholder='Enter post category' type="text"/> */}
-                <div onClick={addCategory} className='bg-black text-white px-4 py-2 font-semibold cursor-pointer'>Add</div>
+      <Navbar />
+      <main className='mx-auto max-w-4xl px-4 py-8 md:px-8'>
+        <div className='rounded-3xl border border-gray-200 bg-white p-6 shadow-xl'>
+          <h1 className='mb-6 text-center text-2xl font-bold'>Create a post</h1>
+          <form onSubmit={handleCreate} className='space-y-6'>
+            <div className='grid gap-4 sm:grid-cols-2'>
+              <input
+                value={title}
+                onChange={(e)=>setTitle(e.target.value)}
+                type='text'
+                placeholder='Enter post title'
+                className='w-full rounded-2xl border border-gray-300 px-4 py-3 outline-none focus:border-black'
+                required
+              />
+              <input
+                onChange={(e)=>setFile(e.target.files[0])}
+                type='file'
+                className='rounded-2xl border border-gray-300 px-4 py-3 text-sm'
+              />
             </div>
 
-            {/* categories */}
-            <div className='flex px-4 mt-3'>
-            {cats?.map((c,i)=>(
-                <div key={i} className='flex justify-center items-center space-x-2 mr-4 bg-gray-200 px-2 py-1 rounded-md'>
-                <p>{c}</p>
-                <p onClick={()=>deleteCategory(i)} className='text-white bg-black rounded-full cursor-pointer p-1 text-sm'><ImCross/></p>
+            <div className='space-y-4'>
+              <div className='flex flex-col gap-4 sm:flex-row sm:items-center'>
+                <select
+                  value={cat}
+                  onChange={(e)=>setCat(e.target.value)}
+                  className='flex-1 rounded-2xl border border-gray-300 px-4 py-3 outline-none focus:border-black'
+                >
+                  <option value='Artifical Intelligance'>Artifical Intelligance</option>
+                  <option value='Big Data'>Big Data</option>
+                  <option value='Block Chain'>Block Chain</option>
+                  <option value='Bussiness Management'>Bussiness Management</option>
+                  <option value='Cloud Computing'>Cloud Computing</option>
+                  <option value='Database'>Database</option>
+                  <option value='Cyber Security'>Cyber Security</option>
+                  <option value='DevOps'>DevOps</option>
+                  <option value='Web Development'>Web Development</option>
+                  <option value='Mobile Development'>Mobile Development</option>
+                  <option value='Operating System'>Operating System</option>
+                  <option value='Enterprise'>Enterprise</option>
+                </select>
+                <button type='button' onClick={addCategory} className='rounded-2xl bg-black px-5 py-3 text-white transition hover:bg-gray-800'>
+                  Add category
+                </button>
+              </div>
+              <div className='flex flex-wrap gap-2'>
+                {cats?.map((c, i) => (
+                  <span key={i} className='inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-2 text-sm text-gray-700'>
+                    {c}
+                    <button type='button' onClick={()=>deleteCategory(i)} className='rounded-full bg-black px-2 text-white'>x</button>
+                  </span>
+                ))}
+              </div>
             </div>
-            ))}
-             
-            
+
+            <textarea
+              value={desc}
+              onChange={(e)=>setDesc(e.target.value)}
+              rows={10}
+              className='w-full rounded-3xl border border-gray-300 px-4 py-4 outline-none focus:border-black'
+              placeholder='Enter post description'
+              required
+            />
+
+            <div className='flex flex-col items-center gap-4 sm:flex-row sm:justify-between'>
+              <button type='submit' className='w-full rounded-3xl bg-black px-6 py-3 text-white transition hover:bg-gray-800 sm:w-auto'>
+                {loading ? 'Creating...' : 'Create'}
+              </button>
+              {error && <p className='text-sm text-red-500'>{error}</p>}
             </div>
-          </div>
-          <textarea onChange={(e)=>setDesc(e.target.value)} rows={9} cols={30} className='px-4 py-2 outline-none' placeholder='Enter post description'/>
-          <button onClick={handleCreate} className='bg-black  w-full md:w-[20%] mx-auto text-white font-semibold px-4 py-2 md:text-xl text-lg '>Create</button>
-        </form>
+          </form>
         </div>
-        </div>
-        <Footer/>
+      </main>
+      <Footer />
     </div>
   )
 }

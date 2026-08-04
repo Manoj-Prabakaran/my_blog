@@ -13,22 +13,18 @@ const Register = () => {
   const [error,setError]=useState(false)
   const navigate=useNavigate()
 
-  const handleRegister=async ()=>{
-    
-    try{
-      const res=await axios.post(URL+"/api/auth/register",{username,email,password})
-      setUsername(res.data.username)
-      setEmail(res.data.email)
-      setPassword(res.data.password)
+  const handleRegister = async () => {
+    try {
+      await axios.post(
+        "/api/auth/register",
+        { username, email, password }
+      )
       setError(false)
       navigate("/login")
-      
-    }
-    catch(err){
-      setError(true)
+    } catch (err) {
+      setError(err.response?.data || true)
       console.log(err)
     }
-
   }
 
   
@@ -36,7 +32,7 @@ const Register = () => {
   return (
     <>
       <div className="flex items-center justify-between px-6 md:px-[200px] py-4">
-    <h1 className="text-lg md:text-xl font-extrabold"><Link to="/">Blog Market</Link></h1>
+    <h1 className="text-lg md:text-xl font-extrabold"><Link to="/">Blogosphere</Link></h1>
     <h3><Link to="/login">Login</Link></h3>
     </div>
     <div className="w-full flex justify-center items-center h-[80vh] ">
@@ -46,7 +42,7 @@ const Register = () => {
          <input onChange={(e)=>setEmail(e.target.value)} className="w-full px-4 py-2 border-2 border-black outline-0" type="text" placeholder="Enter your email" />
          <input onChange={(e)=>setPassword(e.target.value)} className="w-full px-4 py-2 border-2 border-black outline-0" type="password" placeholder="Enter your password" />
          <button onClick={handleRegister} className="w-full px-4 py-4 text-lg font-bold text-white bg-black rounded-lg hover:bg-gray-500 hover:text-black ">Register</button>
-         {error && <h3 className="text-red-500 text-sm ">Something went wrong</h3>}
+         {error && <h3 className="text-red-500 text-sm ">{typeof error === 'string' ? error : 'Something went wrong'}</h3>}
          <div className="flex justify-center items-center space-x-3">
           <p>Already have an account?</p>
           <p className="text-gray-500 hover:text-black"><Link to="/login">Login</Link></p>
