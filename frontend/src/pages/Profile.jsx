@@ -31,7 +31,7 @@ const Profile = () => {
     setUpdated(false);
 
     try {
-      const response = await fetch(`/api/users/${param}`, {
+      const response = await fetch(`${URL}/api/users/${param}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -50,7 +50,7 @@ const Profile = () => {
 
   const handleUserDelete = async () => {
     try {
-      const res = await axios.delete("/api/users/" + param, {
+      const res = await axios.delete(`${URL}/api/users/${param}`, {
         withCredentials: true,
       });
       if (param === user?._id) {

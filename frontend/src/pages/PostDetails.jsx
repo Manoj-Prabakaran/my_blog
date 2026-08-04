@@ -5,7 +5,7 @@ import Navbar from "../components/Navbar"
 import { BiEdit } from 'react-icons/bi'
 import { MdDelete } from 'react-icons/md'
 import axios from "axios"
-import { IF } from "../url"
+import { IF, URL } from "../url"
 import { useContext, useEffect, useState } from "react"
 import { UserContext } from "../context/UserContext"
 import Loader from "../components/Loader"
@@ -22,7 +22,7 @@ const PostDetails = () => {
   useEffect(() => {
     const fetchPost = async () => {
       try {
-        const res = await axios.get(`/api/posts/${postId}`)
+        const res = await axios.get(`${URL}/api/posts/${postId}`)
         setPost(res.data)
       } catch (err) {
         console.log(err)
@@ -35,7 +35,7 @@ const PostDetails = () => {
     const fetchPostComments = async () => {
       setLoading(true)
       try {
-        const res = await axios.get(`/api/comments/post/${postId}`)
+        const res = await axios.get(`${URL}/api/comments/post/${postId}`)
         setComments(res.data)
       } catch (err) {
         console.log(err)
@@ -48,7 +48,7 @@ const PostDetails = () => {
 
   const handleDeletePost = async () => {
     try {
-      await axios.delete(`/api/posts/${postId}`, { withCredentials: true })
+      await axios.delete(`${URL}/api/posts/${postId}`, { withCredentials: true })
       navigate("/")
     } catch (err) {
       console.log(err)
@@ -60,12 +60,12 @@ const PostDetails = () => {
     if (!comment.trim()) return
     try {
       await axios.post(
-        `/api/comments/create`,
+        `${URL}/api/comments/create`,
         { comment: comment.trim(), author: user.username, postId, userId: user._id },
         { withCredentials: true }
       )
       setComment("")
-      const res = await axios.get(`/api/comments/post/${postId}`)
+      const res = await axios.get(`${URL}/api/comments/post/${postId}`)
       setComments(res.data)
     } catch (err) {
       console.log(err)
