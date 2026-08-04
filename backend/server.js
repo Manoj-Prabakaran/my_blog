@@ -34,23 +34,25 @@ app.use(cors(corsOptions))
 //database
 const connectDB=async()=>{
     try{
-        await mongoose.connect(process.env.MONGODB_URL)
+        if(!process.env.MONGODB_URL){
+            throw new Error('MONGODB_URL is not defined')
+        }
+        await mongoose.connect(process.env.MONGODB_URL, {
+          useNewUrlParser: true,
+          useUnifiedTopology: true,
+        })
         console.log("database is connected successfully!")
-
     }
     catch(err){
-        console.log(err)
+        console.error("Database connection failed:", err)
+        process.exit(1)
     }
 }
 
 
-
-
 //middlewares
-dotenv.config()
 app.use(express.json())
 app.use("/images",express.static(path.join(__dirname,"/images")))
-console.log(cors())
 // const corsOptions = {
 //     origin: '*',
 //     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',

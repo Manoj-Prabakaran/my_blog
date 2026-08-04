@@ -42,6 +42,7 @@ router.post("/login",async (req,res)=>{
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: process.env.NODE_ENV === "production" ? 'None' : 'Lax',
+            path: '/',
           }).status(200).json(info)
 
     }
@@ -59,6 +60,7 @@ router.get("/logout",async (req,res)=>{
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: process.env.NODE_ENV === "production" ? 'None' : 'Lax',
+            path: '/',
         }).status(200).send("User logged out successfully!")
 
     }
@@ -70,9 +72,12 @@ router.get("/logout",async (req,res)=>{
 //REFETCH USER
 router.get("/refetch", (req,res)=>{
     const token=req.cookies.token
-    jwt.verify(token,process.env.SECRET,{},async (err,data)=>{
+    if (!token) {
+        return res.status(401).json({ message: 'No auth token found' })
+    }
+    jwt.verify(token,process.env.SECRET,{},(err,data)=>{
         if(err){
-            return res.status(404).json(err)
+            return res.status(401).json({ message: 'Invalid auth token' })
         }
         res.status(200).json(data)
     })
