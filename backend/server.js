@@ -31,19 +31,31 @@ const corsOptions = {
 
 app.use(cors(corsOptions))
 
-//database
-const connectDB=async()=>{
-    try{
-        if(!process.env.MONGODB_URL){
-            throw new Error('MONGODB_URL is not defined')
-        }
-        await mongoose.connect(process.env.MONGODB_URL)
-        console.log("database is connected successfully!")
+//database with retry/backoff
+const connectDB = async (retries = 5, delay = 2000) => {
+  if (!process.env.MONGODB_URL) {
+    console.error('MONGODB_URL is not defined')
+    throw new Error('MONGODB_URL is not defined')
+  }
+
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      await mongoose.connect(process.env.MONGODB_URL)
+      console.log('database is connected successfully!')
+      return
+    } catch (err) {
+      console.error(`Database connection attempt ${attempt} failed:`, err.message || err)
+      if (attempt < retries) {
+        const wait = delay * attempt
+        console.log(`Retrying in ${wait}ms...`)
+        await new Promise((res) => setTimeout(res, wait))
+      } else {
+        console.error('All database connection attempts failed.')
+        // rethrow so the caller (startup) can decide what to do / logs will capture it
+        throw err
+      }
     }
-    catch(err){
-        console.error("Database connection failed:", err)
-        process.exit(1)
-    }
+  }
 }
 
 
