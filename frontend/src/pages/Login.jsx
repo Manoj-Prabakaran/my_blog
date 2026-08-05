@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom"
 import Footer from "../components/Footer"
 import { useContext, useState } from "react"
 import axios from "axios"
-import { URL } from "../url"
+import { API_URL } from "../url"
 import { UserContext } from "../context/UserContext"
 
 
@@ -18,7 +18,7 @@ const Login = () => {
     setError("")
     try {
       const res = await axios.post(
-        `${URL}/api/auth/login`,
+        `${API_URL}/api/auth/login`,
         { email, password },
         { withCredentials: true }
       )

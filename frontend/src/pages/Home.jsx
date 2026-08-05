@@ -1,4 +1,5 @@
 import axios from "axios"
+import { API_URL } from "../url"
 import Footer from "../components/Footer"
 import HomePosts from "../components/HomePosts"
 import Navbar from "../components/Navbar"
@@ -22,14 +23,15 @@ const Home = () => {
       setLoading(true)
       try {
         const searchParam = new URLSearchParams(search).get("search") || ""
-        const url = searchParam ? `${URL}/api/posts?search=${encodeURIComponent(searchParam)}` : `${URL}/api/posts`
+        const url = searchParam ? `${API_URL}/api/posts?search=${encodeURIComponent(searchParam)}` : `${API_URL}/api/posts`
         const res = await axios.get(url)
         setPosts(res.data)
         setFilterData(res.data)
 
+        const dataArray = Array.isArray(res.data) ? res.data : []
         const uniqueCats = Array.from(
           new Set(
-            res.data.flatMap((item) => item.categories || []).filter((c) => c?.length > 0)
+            dataArray.flatMap((item) => item.categories || []).filter((c) => c?.length > 0)
           )
         )
         setCategories(uniqueCats)

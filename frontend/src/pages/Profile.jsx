@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import axios from "axios";
-import { URL } from "../url";
+import { API_URL } from "../url";
 import { UserContext } from "../context/UserContext";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -18,7 +18,7 @@ const Profile = () => {
 
   const fetchProfile = async () => {
     try {
-      const res = await axios.get(URL + "/api/users/" + param);
+      const res = await axios.get(API_URL + "/api/users/" + param);
       setUsername(res.data.username);
       setEmail(res.data.email);
       setPassword(res.data.password);
@@ -31,7 +31,7 @@ const Profile = () => {
     setUpdated(false);
 
     try {
-      const response = await fetch(`${URL}/api/users/${param}`, {
+      const response = await fetch(`${API_URL}/api/users/${param}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -50,7 +50,7 @@ const Profile = () => {
 
   const handleUserDelete = async () => {
     try {
-      const res = await axios.delete(`${URL}/api/users/${param}`, {
+      const res = await axios.delete(`${API_URL}/api/users/${param}`, {
         withCredentials: true,
       });
       if (param === user?._id) {
