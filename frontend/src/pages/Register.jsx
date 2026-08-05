@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom"
 import Footer from "../components/Footer"
 import { useState } from "react"
 import axios from 'axios'
-import {URL} from '../url'
+import { API_URL } from '../url'
 
 
 const Register = () => {
@@ -16,7 +16,7 @@ const Register = () => {
   const handleRegister = async () => {
     try {
       await axios.post(
-        `${URL}/api/auth/register`,
+        `${API_URL}/api/auth/register`,
         { username, email, password }
       )
       setError(false)

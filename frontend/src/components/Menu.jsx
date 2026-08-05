@@ -1,7 +1,7 @@
 import { useContext } from "react"
 import { UserContext } from "../context/UserContext"
 import axios from "axios"
-import { URL } from "../url"
+import { API_URL } from "../url"
 import { Link, useNavigate } from "react-router-dom"
 
 const Menu = () => {
@@ -10,7 +10,7 @@ const Menu = () => {
 
   const handleLogout = async () => {
     try {
-      await axios.get(URL + "/api/auth/logout", { withCredentials: true })
+      await axios.get(API_URL + "/api/auth/logout", { withCredentials: true })
       setUser(null)
       navigate("/login")
     } catch (err) {

@@ -1,6 +1,6 @@
 import axios from "axios";
 import { createContext, useEffect, useState } from "react";
-import { URL } from "../url";
+import { API_URL } from "../url";
 
 axios.defaults.withCredentials = true;
 
@@ -12,7 +12,7 @@ export default function UserContextProvider({children}){
 
     const getUser=async()=>{
       try{
-        const res=await axios.get(`${URL}/api/auth/refetch`,{withCredentials:true})
+        const res=await axios.get(`${API_URL}/api/auth/refetch`,{withCredentials:true})
         // console.log(res.data)
         setUser(res.data)
       }

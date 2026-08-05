@@ -3,6 +3,7 @@ import Footer from '../components/Footer'
 import {ImCross} from 'react-icons/im'
 import { useContext, useState } from 'react'
 import { UserContext } from '../context/UserContext'
+import { API_URL } from '../url'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 
@@ -56,7 +57,7 @@ const CreatePost = () => {
           data.append("file",file)
           post.photo=filename
           try{
-            await axios.post(`${URL}/api/upload`,data,{withCredentials:true})
+            await axios.post(`${API_URL}/api/upload`,data,{withCredentials:true})
           }
           catch(err){
             console.log(err)
@@ -67,7 +68,7 @@ const CreatePost = () => {
         }
 
         try{
-          const res=await axios.post(`${URL}/api/posts/create`,post,{withCredentials:true})
+          const res=await axios.post(`${API_URL}/api/posts/create`,post,{withCredentials:true})
           navigate("/posts/post/"+res.data._id)
         }
         catch(err){
